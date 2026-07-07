@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรแกรมลูกเต๋าจากค่าเริ่มต้นคงที่</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f4f7f6; padding: 20px 10px; color: #333; }
+        .container { background: white; max-width: 400px; margin: 0 auto; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .target-box { background: #eef2f7; padding: 10px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; color: #2c3e50; margin-bottom: 15px; }
+        .stats-box { text-align: left; background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #007bff; font-size: 0.95rem; line-height: 1.6; }
+        .dice-area { display: flex; justify-content: space-around; margin: 25px 0; font-size: 4rem; }
+        button { padding: 14px; font-size: 1.2rem; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; }
+        button:hover { background: #0056b3; }
+        .match-status { margin-top: 15px; padding: 12px; font-weight: bold; border-radius: 6px; display: none; font-size: 1.1rem; }
+        .win { background: #d4edda; color: #155724; }
+        .lose { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h3>🎲 คำนวณความน่าจะเป็นลูกเต๋า 3 ลูก</h3>
+    
+    <div class="target-box">
+        🎯 ค่าเริ่มต้นที่กำหนด: <span id="targetDisplay"></span>
+    </div>
+    
+    <div class="stats-box" id="resultText">กำลังประมวลผลสถิติ...</div>
+
+    <div class="dice-area">
+        <span id="d1">⚀</span><span id="d2">⚀</span><span id="d3">⚀</span>
+    </div>
+    
+    <button onclick="roll()">🎲 กดเพื่อทอยลูกเต๋าจริง</button>
+    <div id="status" class="match-status"></div>
+</div>
+
+<script>
+    const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+    const sumMap = {3:1, 4:3, 5:6, 6:10, 7:15, 8:21, 9:25, 10:27, 11:27, 12:25, 13:21, 14:15, 15:10, 16:6, 17:3, 18:1};
+
+    // 🚩 เปลี่ยนค่าเริ่มต้นคงที่ตรงนี้ได้เลยครับ (ใส่เลข 1-6 จำนวน 3 ตัว)
+    const defaultDice = [4, 5, 6]; 
+
+    function analyze() {
+        // แสดงค่าเริ่มต้นบนหน้าเว็บ
+        document.getElementById("targetDisplay").innerText = `[${defaultDice.join(", ")}]`;
+
+        const v1 = defaultDice[0];
+        const v2 = defaultDice[1];
+        const v3 = defaultDice[2];
+
+        // คำนวณผลรวมและความน่าจะเป็น
+        const sum = v1 + v2 + v3;
+        const sumPct = ((sumMap[sum] / 216) * 100).toFixed(2);
+        const unique = new Set([v1, v2, v3]).size;
+        const setPct = (((unique === 1 ? 1 : unique === 2 ? 3 : 6) / 216) * 100).toFixed(2);
+
+        // แสดงผลทันทีโดยไม่ต้องรอโหลด
+        document.getElementById("resultText").innerHTML = 
+            `• โอกาสทอยได้เลขชุดนี้เป๊ะ ๆ: <b>${setPct}%</b><br>` +
+            `• ผลรวมแต้มชุดนี้คือ ${sum} (โอกาสเกิด ${sumPct}%)<br>` +
+            `• 💡 <b>แต้มที่มีความเป็นไปได้มากที่สุด:</b> ในระบบคือ <b>ผลรวม 10 และ 11 แต้ม</b> (มีโอกาสออกสูงสุดถึง 12.50%)`;
+    }
+
+    function roll() {
+        // สุ่มเลขลูกเต๋าจริง 3 ลูก
+        const r1 = Math.floor(Math.random() * 6) + 1;
+        const r2 = Math.floor(Math.random() * 6) + 1;
+        const r3 = Math.floor(Math.random() * 6) + 1;
+
+        // แสดงสัญลักษณ์หน้าเต๋า
+        document.getElementById("d1").innerText = faces[r1-1];
+        document.getElementById("d2").innerText = faces[r2-1];
+        document.getElementById("d3").innerText = faces[r3-1];
+
+        // เปรียบเทียบผลลัพธ์กับค่าเริ่มต้น (ไม่สนลำดับการออก)
+        const match = [...defaultDice].sort().join() === [r1, r2, r3].sort().join();
+        const status = document
